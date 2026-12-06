@@ -211,6 +211,87 @@
             color: var(--text-muted);
             font-size: 0.875rem;
         }
+
+        /* Parameter / spec tables */
+        .param-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 0.82rem;
+        }
+
+        .param-table th, .param-table td {
+            text-align: left;
+            padding: 8px 10px;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-muted);
+            vertical-align: top;
+        }
+
+        .param-table th {
+            color: var(--accent-cyan);
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.68rem;
+            letter-spacing: 0.5px;
+        }
+
+        .param-table td:first-child {
+            color: var(--text-main);
+            font-family: 'Consolas', 'Courier New', monospace;
+            white-space: nowrap;
+        }
+
+        .stat-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 14px;
+            margin-top: 10px;
+            font-size: 0.72rem;
+            color: var(--accent-purple);
+        }
+
+        .stat-row span {
+            white-space: nowrap;
+        }
+
+        .step-list {
+            counter-reset: step;
+            margin-top: 10px;
+        }
+
+        .step-list li {
+            list-style: none;
+            padding-left: 34px;
+            position: relative;
+        }
+
+        .step-list li::before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+            color: #000;
+            font-weight: 700;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        code {
+            font-family: 'Consolas', 'Courier New', monospace;
+            background: rgba(255,255,255,0.08);
+            padding: 1px 6px;
+            border-radius: 4px;
+            font-size: 0.85em;
+            color: var(--accent-cyan);
+        }
     </style>
 </head>
 <body>
@@ -245,27 +326,93 @@
     </div>
 
     <div class="slide">
-        <h2>The Multi-Cloud Bundle Framework</h2>
-        <p style="margin-bottom: 20px; color: var(--text-muted);">A step-by-step deployment package that deploys business needs directly to automated multi-cloud environments.</p>
+        <h2>The Bundle Framework</h2>
+        <p style="margin-bottom: 20px; color: var(--text-muted);">Three opinionated, Terraform-based deployment packages on Microsoft Azure, each covering a complete SME workload from a single mandatory parameter.</p>
         <div class="grid" style="grid-template-columns: 1fr 1fr 1fr;">
             <div class="card">
                 <h3 style="color: var(--accent-purple);">Bundle A</h3>
-                <p style="font-size: 0.85rem; color: var(--text-muted);">Static Assets & Frontend</p>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Containerised web app + PostgreSQL (Container Apps, VNet, Key Vault)</p>
+                <div class="stat-row">
+                    <span>11 params</span><span>6 modules</span><span>~30 resources</span><span>~12 min deploy</span>
+                </div>
             </div>
             <div class="card">
                 <h3 style="color: var(--accent-purple);">Bundle B</h3>
-                <p style="font-size: 0.85rem; color: var(--text-muted);">Dynamic Web Apps & Containers</p>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Serverless API (Functions, Cosmos DB, API Management)</p>
+                <div class="stat-row">
+                    <span>7 params</span><span>6 modules</span><span>~24 resources</span><span>~25 min deploy</span>
+                </div>
             </div>
             <div class="card" style="border-color: var(--accent-cyan); background: rgba(6, 182, 212, 0.05);">
                 <h3>Bundle C (Demo)</h3>
-                <p style="font-size: 0.85rem;">Full-Stack & Cloud Storage</p>
+                <p style="font-size: 0.85rem;">Static Web App (global CDN, auto HTTPS, custom domain)</p>
+                <div class="stat-row">
+                    <span>5 params</span><span>3 modules</span><span>~9 resources</span><span>~4 min deploy</span>
+                </div>
             </div>
         </div>
         <div class="card" style="margin-top: 15px;">
-            <h3 style="color: var(--accent-cyan); font-size: 1.1rem;">Framework Flexibility & Portability</h3>
+            <h3 style="color: var(--accent-cyan); font-size: 1.1rem;">Design Principles & Portability</h3>
             <ul>
-                <li><strong>Customizable Scope:</strong> Bundles A, B, and C represent specific SME models selected for this thesis, but the underlying engine can be tailored to deploy any target architecture — including virtual machines (VMs), database clusters, serverless logic, or security nodes.</li>
-                <li><strong>Provider Agnostic:</strong> Because the blueprints rely on Terraform, every single bundle is fundamentally reusable across <strong>AWS, GCP, Microsoft Azure</strong>, and any other provider infrastructure platform.</li>
+                <li><strong>Modularisation, parameterisation, abstraction:</strong> each bundle exposes only the decisions an SME actually needs to make (5–11 parameters); everything else is an opinionated, hidden default.</li>
+                <li><strong>Structural portability, Azure implementation:</strong> because the bundles are built on Terraform's provider-agnostic module pattern, the architectural pattern and parameter interface could be re-implemented for AWS or GCP — but the concrete resources shipped here (Container Apps, Cosmos DB, Static Web Apps) are Azure-specific, so moving provider would mean rewriting the resource blocks, not just a config flag.</li>
+                <li><strong>Shared security pattern:</strong> all three bundles re-implement the same Key Vault + Managed Identity interface locally, demonstrating that the <em>pattern</em> — not a single shared module — is reusable across structurally different workloads.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="slide">
+        <h2>Bundle C — Parameters & Quick Start</h2>
+        <p style="margin-bottom: 10px; color: var(--text-muted);">The architecture shown in the demo video: Azure Static Web Apps for hosting, Key Vault for the deployment token, and optional Application Insights for page-view telemetry.</p>
+        <table class="param-table">
+            <tr><th>Variable</th><th>Type</th><th>Default</th><th>Description</th></tr>
+            <tr><td>app_name</td><td>string</td><td>required</td><td>Site name, used in all resource names</td></tr>
+            <tr><td>environment</td><td>string</td><td>"dev"</td><td>dev, staging, or production</td></tr>
+            <tr><td>location</td><td>string</td><td>"westeurope"</td><td>Azure region (Static Web Apps has limited region support)</td></tr>
+            <tr><td>custom_domain</td><td>string</td><td>null</td><td>Optional custom domain; leave null for the platform-managed *.azurestaticapps.net HTTPS endpoint</td></tr>
+            <tr><td>enable_monitoring</td><td>bool</td><td>true</td><td>Create Application Insights for page-view tracking</td></tr>
+        </table>
+        <div class="grid" style="grid-template-columns: 1fr 1fr; margin-top: 20px;">
+            <div class="card">
+                <h3>Quick Start (identical shape across all 3 bundles)</h3>
+                <ul class="step-list">
+                    <li><code>git clone</code> the bundle repository</li>
+                    <li><code>cp terraform.tfvars.example terraform.tfvars</code></li>
+                    <li>Edit <code>terraform.tfvars</code> — set <code>app_name</code> (the only required value)</li>
+                    <li><code>terraform init</code></li>
+                    <li><code>terraform apply</code></li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Outputs & one manual step</h3>
+                <ul>
+                    <li>Static Web App URL (platform-managed HTTPS)</li>
+                    <li>Deployment token, stored in Key Vault — never printed as plaintext</li>
+                    <li>App Insights resource ID (when monitoring is enabled)</li>
+                    <li><strong>Manual post-deploy step:</strong> copy the Key Vault token into the repo's GitHub Secrets as <code>AZURE_STATIC_WEB_APPS_API_TOKEN</code> — after that, every <code>git push</code> deploys automatically.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="slide">
+        <h2>Measured Impact — Bundle C vs. Manual Azure Portal Setup</h2>
+        <p style="margin-bottom: 10px; color: var(--text-muted);">Manual baseline is a documented, step-by-step Azure Portal procedure derived from official Microsoft Learn quickstarts (not an observed SME deployment), used as the comparison point throughout the thesis.</p>
+        <table class="param-table">
+            <tr><th>Metric</th><th>Bundle C</th><th>Manual baseline (est.)</th><th>Reduction</th></tr>
+            <tr><td>First deployment time</td><td>~4 min</td><td>20–30 min</td><td>5–7×</td></tr>
+            <tr><td>Configuration steps</td><td>5</td><td>15–20 portal actions</td><td>67–75%</td></tr>
+            <tr><td>Required user parameters</td><td>1 (app_name)</td><td>all of them</td><td>—</td></tr>
+            <tr><td>Monthly cost</td><td>€0 (free tier) + <€2 Key Vault/App Insights</td><td>same services, same cost</td><td>n/a</td></tr>
+        </table>
+        <div class="card" style="margin-top: 18px;">
+            <h3 style="color: var(--accent-cyan); font-size: 1.05rem;">Usability design decisions behind these numbers</h3>
+            <ul>
+                <li>Opinionated default on every parameter except <code>app_name</code>.</li>
+                <li>Self-contained modules — no pre-existing Azure resources required (an authenticated <code>az login</code> session is still an unavoidable prerequisite, see thesis Section 6.2).</li>
+                <li>Secrets (deployment tokens, passwords) only ever land in Key Vault, never as plaintext output.</li>
+                <li>Identical naming/tagging convention across Bundles A, B and C, so familiarity transfers.</li>
+                <li>Explicit cost-estimate table shipped in every README.</li>
             </ul>
         </div>
     </div>
@@ -290,6 +437,15 @@
 
     <div class="slide">
         <h2>Evaluation & Verification</h2>
+
+        <div class="card" style="margin-bottom: 20px;">
+            <h3 style="color: var(--accent-purple);">How to review this (no deployment required)</h3>
+            <ul>
+                <li>You do <strong>not</strong> need an Azure account or to run any commands yourself — the slides on parameters, Quick Start, and measured impact plus the demo video are enough to answer the survey.</li>
+                <li>Base your ratings on what you've just seen: whether the README/Quick Start steps shown would make sense to you, whether the parameter table is self-explanatory, and whether the deployment shown in the video looks lower-effort than the equivalent Azure Portal setup.</li>
+                <li>In the open-text questions, feel free to mention your company/team and whether you've used Terraform or similar IaC tools before — that context is genuinely useful for the thesis.</li>
+            </ul>
+        </div>
 
         <div class="card" style="border-left: 4px solid #0078d4; margin-bottom: 25px; background: rgba(0, 120, 212, 0.05);">
             <h3>Feedback Survey</h3>
@@ -323,7 +479,7 @@
 
     <div class="controls">
         <button class="btn" id="prevBtn" onclick="changeSlide(-1)" disabled>Previous</button>
-        <span class="slide-number" id="slideNum">Slide 1 of 5</span>
+        <span class="slide-number" id="slideNum">Slide 1 of 7</span>
         <button class="btn" id="nextBtn" onclick="changeSlide(1)">Next</button>
     </div>
 </div>
