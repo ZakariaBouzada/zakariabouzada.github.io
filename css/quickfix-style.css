@@ -715,3 +715,7 @@ body {
     .qf-info  { grid-template-columns: 1fr; }
     #map      { height: 320px; }
 }
+
+.dark-tiles {
+    filter: invert(100%) hue-rotate(180deg) brightness(95%) contrast(90%);
+}

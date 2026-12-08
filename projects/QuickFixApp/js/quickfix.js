@@ -2,9 +2,10 @@
 /* global L */
 const map = L.map('map', { zoomControl: true }).setView([60.4518, 22.2666], 14);
 
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-    attribution: '© OpenStreetMap © CARTO',
-    maxZoom: 18
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors',
+    maxZoom: 19,
+    className: 'dark-tiles'
 }).addTo(map);
 
 /* Mock mechanics in Turku */
